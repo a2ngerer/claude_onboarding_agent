@@ -1,14 +1,14 @@
 ---
 name: claude-tools
 description: How to configure Claude's core tooling surface — hooks, rules, memory files, settings, slash commands, plugins
-last_updated: 2026-06-12
+last_updated: 2026-12-07
 sources:
   - https://docs.claude.com/en/docs/claude-code/hooks
   - https://docs.claude.com/en/docs/claude-code/settings
   - https://docs.claude.com/en/docs/claude-code/plugins
   - https://docs.claude.com/en/docs/claude-code/slash-commands
   - https://docs.claude.com/en/docs/claude-code/memory
-version: 2
+version: 3
 ---
 
 ## Memory files
@@ -49,10 +49,16 @@ Top-level keys in `.claude/settings.json`: `permissions`, `env`, `hooks`, `mcpSe
 | `PostCompact` | Re-inject context after compaction | Reload pinned snippets |
 | `WorktreeCreate` | Set up a fresh worktree (install deps, copy env) | `npm ci` in the new branch |
 | `WorktreeRemove` | Clean up after a worktree is deleted | Remove temp build artifacts |
+| `PermissionRequest` / `PermissionDenied` | Decide on or log permission prompts and auto-mode denials | Audit denied tool calls |
+| `PostToolUseFailure` | React when a tool call fails | Log failing commands |
+| `SubagentStart` / `SubagentStop` | Track subagent lifecycle | Record subagent results |
+| `PreModelSwitch` / `PostModelSwitch` | Gate or react to a model change | Block switching to a costly model |
+| `Elicitation` / `ElicitationResult` | Intercept MCP server requests for user input | Auto-answer known prompts |
+| `Interrupt` | Fires when a turn is interrupted; reports whether a person, another session, or the system stopped it | Save partial state |
 | `Stop` | Cleanup when Claude finishes a turn | Persist session notes |
 | `SessionEnd` | Release resources or save artifacts | Flush metrics |
 
-Hooks live in `.claude/settings.json` under `hooks.<EventName>[]` with a `matcher` and a list of `{ type, command }` entries. Plugins ship hooks in `hooks/hooks.json`.
+Hooks live in `.claude/settings.json` under `hooks.<EventName>[]` with a `matcher` and a list of `{ type, command }` entries. Plugins ship hooks in `hooks/hooks.json`. The hooks reference lists more events (e.g. `Setup`, `UserPromptExpansion`, `ConfigChange`, `CwdChanged`, `FileChanged`); check it for the full set. Managed `PostToolUse` hooks that rewrite output must return the tool's own output shape.
 
 ## Slash commands
 
