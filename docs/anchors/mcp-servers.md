@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-13
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,8 +59,10 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated; Claude Code v2.1.265+ tries HTTP first and falls back to SSE automatically. WebSocket (`"type": "ws"`) is available via `.mcp.json` or `claude mcp add-json` only, without OAuth.
 - Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+- Tool search is on by default, so large tool sets load on demand. MCP tool results over 50,000 characters in the background are saved to a file (a tool can raise the limit via `anthropic/maxResultSizeChars`).
+- `claude mcp login --no-browser` prints the OAuth URL for headless sessions; `--callback-port` fixes the redirect port. `claude mcp get` redacts secret headers and env values.
 
 ## Selection tips
 
