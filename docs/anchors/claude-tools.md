@@ -1,14 +1,14 @@
 ---
 name: claude-tools
 description: How to configure Claude's core tooling surface — hooks, rules, memory files, settings, slash commands, plugins
-last_updated: 2026-06-12
+last_updated: 2026-12-15
 sources:
   - https://docs.claude.com/en/docs/claude-code/hooks
   - https://docs.claude.com/en/docs/claude-code/settings
   - https://docs.claude.com/en/docs/claude-code/plugins
   - https://docs.claude.com/en/docs/claude-code/slash-commands
   - https://docs.claude.com/en/docs/claude-code/memory
-version: 2
+version: 3
 ---
 
 ## Memory files
@@ -22,7 +22,7 @@ version: 2
 
 ## Settings
 
-Top-level keys in `.claude/settings.json`: `permissions`, `env`, `hooks`, `mcpServers`, `model`, `agent`, `outputStyle`, `sandbox`, `claudeMdExcludes`, `fallbackModel`, `requiredMinimumVersion`, `enforceAvailableModels`. Permission rules evaluate in order `deny → ask → allow`; first match wins.
+Top-level keys in `.claude/settings.json`: `permissions`, `env`, `hooks`, `mcpServers`, `model`, `agent`, `outputStyle`, `sandbox`, `claudeMdExcludes`, `fallbackModel`, `requiredMinimumVersion`, `enforceAvailableModels`. Permission rules evaluate in order `deny → ask → allow`; first match wins. Scope precedence, highest first: managed, `--settings`, `.claude/settings.local.json`, `.claude/settings.json`, `~/.claude/settings.json`; list keys such as `permissions.allow` merge across scopes.
 
 ```json
 { "permissions": { "allow": ["Bash(npm run test *)"], "deny": ["Read(./.env)"] } }
@@ -52,7 +52,11 @@ Top-level keys in `.claude/settings.json`: `permissions`, `env`, `hooks`, `mcpSe
 | `Stop` | Cleanup when Claude finishes a turn | Persist session notes |
 | `SessionEnd` | Release resources or save artifacts | Flush metrics |
 
-Hooks live in `.claude/settings.json` under `hooks.<EventName>[]` with a `matcher` and a list of `{ type, command }` entries. Plugins ship hooks in `hooks/hooks.json`.
+Other events: `Setup`, `StopFailure`, `PermissionRequest`, `PermissionDenied`, `PostToolUseFailure`, `SubagentStart`/`SubagentStop`, `TaskCreated`/`TaskCompleted`, `ConfigChange`, `CwdChanged`, `FileChanged`, `PreModelSwitch`/`PostModelSwitch`, `Elicitation`, `Notification`.
+
+Handler types: `command` (stdin JSON; exit 2 blocks), `http` (POSTs event JSON), `mcp_tool`, `prompt` (single-turn model decision), `agent` (experimental). Common fields: `if` (permission-rule syntax, e.g. `"Bash(git *)"`), `timeout`, `once`; `"onFailure": "block"` fails closed. Deny a tool call with `hookSpecificOutput.permissionDecision: "deny"`.
+
+Hooks live in `.claude/settings.json` under `hooks.<EventName>[]` with a `matcher` and a list of `{ type, command }` entries. Plugins ship hooks in `hooks/hooks.json`. Tool, permission, and `Stop` hooks receive `model` and `context_window.context_window_size`.
 
 ## Slash commands
 
@@ -70,15 +74,15 @@ Hooks live in `.claude/settings.json` under `hooks.<EventName>[]` with a `matche
 
 | Field | Purpose |
 |---|---|
-| `argument-hint` | Short placeholder shown in autocomplete (e.g. `[branch]`) |
-| `allowed-tools` | Comma-separated tool whitelist for this skill's invocation |
-| `model` | Override model for this skill (accepts aliases: `fable`, `opus`, `sonnet`, `haiku`, `inherit`) |
-| `effort` | `low` / `normal` / `high` — hint to the model's thinking budget |
-| `context: fork` | Run the skill in a forked context (isolated from main conversation) |
-| `context: agent` | Run the skill as a full subagent turn |
-| `paths` | Glob list — load this skill only when CWD matches |
-| `disable-model-invocation` | `true` — skill runs its command without calling the model (pure automation) |
-| `user-invocable` | `false` — hides the skill from `/` autocomplete; only callable programmatically |
+| `description`, `when_to_use` | What the skill does and trigger phrases; truncated after 1,536 characters combined |
+| `argument-hint`, `arguments` | Autocomplete hint (e.g. `[branch]`); named positional args for `$name` substitution |
+| `allowed-tools` / `disallowed-tools` | Tools usable without prompting / removed from the pool while the skill is active |
+| `model`, `effort` | Override model (aliases: `fable`, `opus`, `sonnet`, `haiku`, `inherit`) and effort for the turn |
+| `context: fork` + `agent` | Run the skill in a forked subagent (e.g. `agent: Explore`); `background: false` waits for the result |
+| `hooks`, `shell` | Hooks scoped to the skill; `bash` or `powershell` for `` !`command` `` injection |
+| `paths` | Glob list — activate this skill only for matching files |
+| `disable-model-invocation` | `true` — only the user can invoke it (use for `/deploy`, `/commit`-style side effects) |
+| `user-invocable` | `false` — hide from the `/` menu; only Claude invokes it (background knowledge) |
 
 ## Plugins
 
