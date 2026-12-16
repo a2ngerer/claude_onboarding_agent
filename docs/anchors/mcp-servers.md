@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-16
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -42,7 +42,7 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Productivity
 
-- **slack** — read channels, post messages. Install: `claude mcp add slack npx -- -y @modelcontextprotocol/server-slack`
+- **slack** — read channels, post messages. `@modelcontextprotocol/server-slack` is archived in `servers-archived` (now maintained by Zencoder); prefer Slack's official MCP integration where available, and pin a version if you use the community server.
 - **linear** — issues and projects. Install via Linear's official MCP integration.
 - **gmail / calendar / drive** — Google hosts official remote MCP endpoints for these services. Authentication requires OAuth2 via a Google Cloud project and is configured through the Claude.ai/Claude Desktop GUI (Settings > Connectors), not via a single CLI command. For Claude Code headless use, the Google Workspace CLI is the practical alternative:
   ```
@@ -59,8 +59,11 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
-- Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE is deprecated; Claude Code v2.1.265+ tries HTTP first and falls back to SSE automatically (older versions need `--transport sse`). WebSocket (`ws`) is configured only via `.mcp.json` / `claude mcp add-json`.
+- Remote HTTP: `claude mcp add --transport http <name> <url> [--header "Authorization: Bearer <token>"]`. Local stdio: `claude mcp add --transport stdio <name> -- <command>`.
+- Use `claude mcp add-json` for servers with complex headers. A JSON entry with a `url` but no `type` is read as stdio and is a configuration error.
+- Scopes: `local` (default, `~/.claude.json`), `project` (`.mcp.json`, shared via git), `user`; choose with `--scope`. Manage with `claude mcp list|get|remove` and `/mcp`.
+- Remote servers support OAuth 2.0 (`/mcp` or `claude mcp login <name>`). Tool search is on by default, so large tool sets no longer load all schemas upfront; tool results over 50,000 characters are saved to a file.
 
 ## Selection tips
 
