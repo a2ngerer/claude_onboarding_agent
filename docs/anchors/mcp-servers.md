@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-17
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,8 +59,16 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE is deprecated; Claude Code v2.1.265+ tries HTTP first and falls back to SSE automatically. WebSocket (`ws`) is configurable only via `.mcp.json` or `claude mcp add-json` and supports neither OAuth nor MCP events.
+- Syntax: `claude mcp add --transport http <name> <url>`; scopes are `local` (default), `project` (`.mcp.json`), `user`.
 - Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+
+## Newer capabilities
+
+- **MCP tasks** — servers can run long jobs in the background; calls over two minutes move to a background task automatically (check in `/tasks`).
+- **MCP events (public beta)** — Claude can subscribe to server events such as a finished build. Needs `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` and a claude.ai Pro/Max/Ultra sign-in. Subscribe only to trusted servers; events can carry prompt injection.
+- **Large results** — background MCP tool results over 50,000 characters are saved to a file; tools can raise the limit via `anthropic/maxResultSizeChars`.
+- `claude mcp get` redacts secret header and env values.
 
 ## Selection tips
 
