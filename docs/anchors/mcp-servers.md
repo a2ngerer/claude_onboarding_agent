@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-18
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,8 +59,11 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
-- Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE is deprecated (only needed on Claude Code older than v2.1.265). WebSocket (`ws`) is supported via `.mcp.json` or `add-json`, with header-only auth. `streamable-http` is an alias for `http`; a `url` entry without `type` is read as stdio and is a config error.
+- Use `claude mcp add --transport http <name> <url>` for remote servers, `claude mcp add-json` for complex headers, and `claude mcp add --transport stdio` for local ones.
+- Scopes: `local` (default), `project` (`.mcp.json`, shared), `user`. Use `${VAR}` expansion in `.mcp.json`; never commit credentials.
+- Run `claude mcp logout <name>` before `claude mcp remove <name>`; verify with `/mcp` after adding. `claude mcp get` redacts secret headers/env values.
+- Permission rules can deny or ask on a single MCP tool parameter, e.g. `mcp__github__create_pull_request(repo:acme*)`. Plugin-bundled tools use `mcp__plugin_<plugin>_<server>__<tool>` in rules and hook matchers.
 
 ## Selection tips
 
