@@ -1,28 +1,38 @@
 ---
 name: subagents
 description: Subagent orchestration patterns for Claude Code — when to delegate, how to structure, and what to avoid
-last_updated: 2026-06-12
+last_updated: 2026-12-19
 sources:
   - https://docs.claude.com/en/docs/claude-code/sub-agents
   - https://www.anthropic.com/engineering/multi-agent-research-system
   - https://www.anthropic.com/engineering/claude-code-best-practices
-version: 2
+version: 3
 ---
 
 ## Named subagent frontmatter fields
 
-Named subagents live at `.claude/agents/<name>.md` with YAML frontmatter. Available fields:
+Named subagents live at `.claude/agents/<name>.md` with YAML frontmatter. Only `name` and `description` are required; field names are case-sensitive camelCase and unrecognized fields are silently ignored.
 
 | Field | Purpose |
 |---|---|
-| `model` | Model to run this agent on. Accepts aliases (`fable`, `opus`, `sonnet`, `haiku`) or full IDs. Defaults to `inherit` (uses the invoking context's model). |
-| `disallowedTools` | Comma-separated list of tools the subagent cannot call, even if its `tools:` whitelist includes them. |
-| `maxTurns` | Maximum number of agentic turns before the subagent is forced to return. Prevents runaway loops. |
-| `skills` | Comma-separated skill slugs to preload into the subagent's context. |
-| `memory` | `true` / `false` — whether the subagent has access to the user's memory files. Default: `false` for read-only agents. |
-| `effort` | `low` / `normal` / `high` — thinking budget hint passed to the model. |
-| `isolation` | `worktree` — run the subagent in a temporary git worktree; branch and path returned to the caller on exit. |
-| `background` | `true` — spawn the subagent in the background; caller is notified on completion rather than waiting. |
+| `tools` | Tool whitelist. Inherits all subagent-available tools if omitted. |
+| `disallowedTools` | Tools removed from the inherited or specified list. |
+| `model` | Aliases (`fable`, `opus`, `sonnet`, `haiku`), a full model ID, or `inherit`. |
+| `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, or `plan`. Ignored for plugin subagents. |
+| `maxTurns` | Max agentic turns; output is marked partial and can be resumed. |
+| `autoCompactWindow` | Auto-compact window, integer ≥ `100000`. |
+| `skills` | Skills whose full content is preloaded at startup. |
+| `mcpServers` | MCP servers to add, by name or inline. Ignored for plugin subagents. |
+| `hooks` | Lifecycle hooks scoped to this subagent (`PreToolUse`, `PostToolUse`, `Stop` → `SubagentStop`). Ignored for plugin subagents. |
+| `memory` | Persistent memory scope: `user`, `project`, or `local`. |
+| `background` | `true` — keep the subagent in the background even when Claude waits for it. |
+| `omitClaudeMd` | `true` — skip user, project, and local CLAUDE.md files at startup. |
+| `effort` | `low`, `medium`, `high`, `xhigh`, or `max`. |
+| `isolation` | `worktree` — run in a temporary git worktree. |
+| `color` | Display color (`red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan`). |
+| `initialPrompt` | Auto-submitted first turn when the agent runs as the main session agent. |
+
+Session-wide `SubagentStart` / `SubagentStop` hooks in `settings.json` match on the agent name; plugin agents use scoped names (`my-plugin:db-agent`), so anchor regexes with `^` and `$`. Project-level agent hooks run only after the folder is trusted.
 
 ## Model tiering for subagents
 
@@ -82,11 +92,11 @@ The main agent waits once, then relays a consolidated summary — it does not na
 
 ## Anti-patterns
 
-- Subagents dispatching other subagents — nesting is technically supported up to 5 levels (since v2.1.172) but remains strongly discouraged; nested fan-out multiplies context cost and latency unpredictably.
+- Subagents dispatching other subagents — nesting is supported up to three layers by default (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`; `1` disables it) but remains strongly discouraged; nested fan-out multiplies context cost and latency unpredictably.
 - The main agent narrating subagent work step-by-step instead of relaying the final summary.
 - Dispatching a subagent for a task that is one tool call — the overhead dwarfs the work.
 - Vague prompts like "research X" with no output format — produces redundant searches and unfocused summaries.
-- Unbounded spawning — e.g. 50 subagents for a simple query; cap the fan-out in the orchestrator prompt.
+- Unbounded spawning — e.g. 50 subagents for a simple query; cap the fan-out in the orchestrator prompt. The runtime limit on concurrent subagents is configurable via `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, so do not rely on it as a budget.
 - "Endless search" loops where the subagent scours for sources that do not exist; include a stop condition.
 - Duplicate work from overlapping task boundaries — partition the problem space explicitly.
 - Write-capable subagents invoked without parsing a contracted output — "run it and hope" corrupts state silently.

@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-19
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,8 +59,10 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
-- Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated; recent Claude Code tries HTTP first and falls back to SSE. WebSocket (`ws`) is supported via `.mcp.json` / `claude mcp add-json`.
+- In JSON configs a `url` entry without `type` is an error — set `"type": "http"` (`streamable-http` is accepted as an alias), `"sse"`, or `"ws"`.
+- Recent features: MCP tool search is on by default (schemas load on demand), long-running tool calls move to background tasks (`/tasks`), and event subscriptions are an opt-in beta (`CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`). Settings allow/deny rules can match tool parameters, e.g. `mcp__github__create_pull_request(repo:acme*)`.
+- Use `claude mcp add --transport http <name> <url>` for simple remote servers, `claude mcp add-json` for complex headers, and `claude mcp add` for stdio servers.
 
 ## Selection tips
 
