@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-26
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,11 +59,14 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE is deprecated; Claude Code v2.1.265+ tries HTTP first and falls back to SSE. WebSocket (`ws`) is configured only via `.mcp.json` or `claude mcp add-json`.
+- Scope defaults to `local`; use `--scope project` (writes `.mcp.json`) or `--scope user`.
 - Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
 
 ## Selection tips
 
 - Add a `"description"` field to each entry in `.claude/settings.json` so Claude knows when to pick the server. (Convention, not part of the official schema — but this plugin promotes it.)
+- Tool search is on by default, so installed servers cost less context than before — but each still widens the trust surface.
+- Newer capabilities: MCP tasks for long-running calls (v2.1.304+), event subscriptions (beta; `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`), and skills served from MCP servers (GA in v2.1.353).
 - Keep the installed set small. Every MCP server adds tool-selection overhead and expands the trust surface.
 - For read-only inspection tasks, prefer a dedicated CLI + Bash allowlist over an MCP server.

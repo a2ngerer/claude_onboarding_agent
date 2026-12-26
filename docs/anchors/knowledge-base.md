@@ -1,14 +1,14 @@
 ---
 name: knowledge-base
 description: Recommended vault layouts, OKF v0.1 frontmatter patterns, and KB-agent structures for Obsidian-style knowledge bases
-last_updated: 2026-06-30
+last_updated: 2026-12-26
 sources:
   - https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md
   - https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing
   - https://help.obsidian.md/
   - https://help.obsidian.md/properties
   - https://publish.obsidian.md/hub/01+-+Community+Vaults
-version: 2
+version: 3
 ---
 
 ## Vault layout
@@ -56,6 +56,7 @@ Real bundles emit keys in the order `type, resource, title, description, tags, t
 - Kebab-case filenames (`knowledge-graphs.md`), not snake_case or PascalCase. Link- and wikilink-friendly.
 - No date prefixes on topical notes — dates go in `timestamp:` frontmatter, not the filename.
 - Daily notes: `YYYY-MM-DD.md` under a dedicated `daily/` folder only.
+- Obsidian 1.16 lets you set a default template for new notes (Settings → Files and links) and copy settings/plugins from another vault when creating one — useful for seeding `templates/` conventions.
 - Avoid reserved characters: `:`, `/`, `\`, `?`, `*`, `"`, `<`, `>`, `|`. Obsidian rejects them on write.
 - One concept per note — resist multi-topic dumps. Break out subtopics into linked notes.
 - `index.md` and `log.md` are reserved OKF filenames — do not use them as topical concept notes.
