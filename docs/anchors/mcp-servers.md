@@ -1,12 +1,12 @@
 ---
 name: mcp-servers
 description: Recommended MCP servers by use case for Claude Code
-last_updated: 2026-06-12
+last_updated: 2026-12-28
 sources:
   - https://docs.claude.com/en/docs/claude-code/mcp
   - https://github.com/modelcontextprotocol/servers
   - https://www.anthropic.com/engineering
-version: 3
+version: 4
 ---
 
 ## Recommended
@@ -59,8 +59,12 @@ Per-category details follow. Keep the set small: every installed MCP expands the
 
 ## Transport note
 
-- **Prefer HTTP for remote servers, stdio for local servers.** SSE (Server-Sent Events) transport is deprecated and may be removed in a future release.
-- Use `claude mcp add-json` for HTTP servers with complex headers; use `claude mcp add` for stdio servers.
+- **Prefer HTTP for remote servers, stdio for local servers.** SSE is deprecated; Claude Code tries HTTP first and falls back to SSE automatically. WebSocket (`ws`) exists but lacks OAuth and `--transport` support.
+- `claude mcp add --transport http <name> <url>` for HTTP; `claude mcp add-json` for complex headers; `claude mcp add --transport stdio <name> -- <cmd>` for local processes.
+- Scopes: local (default), `--scope project` (writes shared `.mcp.json`), `--scope user`.
+- JSON `type` accepts `streamable-http` as an alias for `http`; a `url` entry without a `type` is skipped.
+- Permission rules can target one MCP tool parameter, e.g. `mcp__github__create_pull_request(repo:acme*)`.
+- MCP-provided skills are generally available; MCP events (push notifications from servers) are an opt-in beta.
 
 ## Selection tips
 
