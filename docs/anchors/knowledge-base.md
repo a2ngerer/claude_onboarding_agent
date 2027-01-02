@@ -1,14 +1,14 @@
 ---
 name: knowledge-base
 description: Recommended vault layouts, OKF v0.1 frontmatter patterns, and KB-agent structures for Obsidian-style knowledge bases
-last_updated: 2026-06-30
+last_updated: 2027-01-02
 sources:
   - https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md
   - https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing
   - https://help.obsidian.md/
   - https://help.obsidian.md/properties
   - https://publish.obsidian.md/hub/01+-+Community+Vaults
-version: 2
+version: 3
 ---
 
 ## Vault layout
@@ -35,6 +35,10 @@ OKF (Open Knowledge Format) is Google Cloud's published standard for the Karpath
 3. Reserved filenames — `index.md` (per-directory listing, no frontmatter) and `log.md` (optional chronological history) — follow their structures when present.
 
 Everything else is soft: missing optional fields, unknown `type` values, custom keys, and broken links never invalidate a bundle. Concepts link with Markdown links (`[Title](note.md)` or bundle-relative `[Title](/folder/note.md)`), **not** `[[wikilinks]]` — OKF consumers cannot parse wikilinks.
+
+## OKF v0.2 note
+
+OKF v0.2 (published upstream) keeps `type` as the only required key but renames `timestamp` to `generated: { by, at }` and replaces body `# Citations` lists with a `sources` frontmatter field; new optional keys are `verified`, `status`, and `stale_after`. Bundles may declare `okf_version: "0.2"` in the bundle-root `index.md`, and the spec recommends bundle-root absolute links (`/folder/note.md`). Consumers may fall back to `timestamp` when `generated` is absent, so v0.1 bundles stay readable. The guidance below remains v0.1; migrate deliberately.
 
 ## Frontmatter conventions
 
